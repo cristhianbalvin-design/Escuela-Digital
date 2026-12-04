@@ -108,6 +108,7 @@ function Cockpit({ offeringId, lessonId, initialItem }: { offeringId: string; le
   const blockRuns = runs.filter((run) => blockActs.some((item) => coveredIds(run).includes(item.id)))
   const current = openRun && blockRuns.includes(openRun) ? openRun
     : [...blockRuns].sort((a, b) => Date.parse(b.opened_at) - Date.parse(a.opened_at))[0]
+  const otherOpenRun = active && openRun && !blockRuns.includes(openRun) ? openRun : undefined
   const next = blockActs.find((item) => !launched(item.id))
   const nextSet = next ? setsQuery.data?.find((set) => set.id === next.set_id && set.kind === 'static_quiz') : undefined
   const nextTitle = nextSet?.title ?? next?.title ?? ''
@@ -160,7 +161,7 @@ function Cockpit({ offeringId, lessonId, initialItem }: { offeringId: string; le
   if (!session || otherSession) primary = next
     ? { label: t('live.cockpit.startAndLaunch'), disabled: !!otherSession && !stale, run: () => void act(async () => { const s = await ensureSession(); await launchNext(s.id) }) }
     : { label: t('live.startClass'), disabled: !!otherSession && !stale, run: () => void act(ensureSession) }
-  else if (active && openRun && !blockRuns.includes(openRun)) primary = { label: t('live.cockpit.goToOpen'), run: () => setPicked(openBlock) }
+  else if (otherOpenRun) primary = next ? { label: t('live.cockpit.launchNamed', { title: nextTitle }), disabled: true, run: () => {} } : null
   else if (active && current?.status === 'open') primary = {
     label: t(current.type === 'quiz' || current.type === 'static_quiz' ? 'live.cockpit.closeAndReveal' : 'live.cockpit.closeAndShow'),
     run: () => void act(async () => {
@@ -256,15 +257,16 @@ function Cockpit({ offeringId, lessonId, initialItem }: { offeringId: string; le
           <span className={`block text-sm leading-snug ${finished || st === 'skipped' ? 'text-text-muted line-through' : ''} ${isNow ? 'font-bold' : ''}`}>{block.title}</span>
           <span className="block text-xs text-text-muted">{t(`planning.kinds.${block.kind}`)}{block.minutes ? ` · ${block.minutes} min` : ''}{st ? ` · ${t(`blockState.state.${st}`)}` : ''}</span>
         </span>
+        {openBlock === block.id && <span className="shrink-0 rounded-full bg-emerald-100 px-1.5 py-0.5 text-xs font-semibold text-emerald-800">{t('live.cockpit.live')}</span>}
         {pending > 0 && <span className="shrink-0 rounded-full border border-border px-1.5 text-xs font-semibold" title={t('dictar.interactive')}>{pending}</span>}
       </button></li>
     })}</ol>
   </aside>
 
-  const stageRun = openRun ?? current
+  const stageRun = current
   const openItem = stageRun ? activities.find((item) => item.id === stageRun.activity_id) : undefined
   const openSet = openItem ? setsQuery.data?.find((set) => set.id === openItem.set_id) : undefined
-  const hasInteractive = blockActs.length > 0 || !!(openRun && !blockRuns.includes(openRun))
+  const hasInteractive = blockActs.length > 0
   const runStage = stageRun ? <div className="grid gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <div className="min-w-0">
       <h3 className="mb-3 text-xl font-bold">{stageRun.title}</h3>
@@ -370,6 +372,23 @@ function Cockpit({ offeringId, lessonId, initialItem }: { offeringId: string; le
             next={followBlock ? { id: followBlock.id, title: followBlock.title } : null} onAdvance={(id) => setPicked(id)} onFinished={(id) => markPlan.mutate({ id, done: true })} />
             : relevant && !active ? <p className="font-semibold">{t('live.ended')}</p> : null}
           {message && <p role="alert" className="text-sm">{message}</p>}
+        </section>}
+        {otherOpenRun && <section role="status" className="grid gap-3 rounded-control border border-amber-400 bg-amber-50 p-4 text-amber-950">
+          <div>
+            <h2 className="font-bold">{t('live.cockpit.otherOpenTitle')}</h2>
+            <p className="font-semibold">{otherOpenRun.title}</p>
+            <p className="text-sm">{t(otherOpenRun.paused ? 'live.cockpit.otherOpenPaused' : 'live.cockpit.otherOpenHint')}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {openBlock && <Button variant="secondary" className="min-h-11" onClick={() => setPicked(openBlock)}>{t('live.cockpit.goToOpen')}</Button>}
+            <Button variant="secondary" className="min-h-11" disabled={busy} onClick={() => {
+              if (window.confirm(t('live.cockpit.confirmCloseOther', { title: otherOpenRun.title }))) void act(async () => {
+                await close.mutateAsync({ p_run_id: otherOpenRun.id })
+                if (otherOpenRun.type === 'quiz' || otherOpenRun.type === 'static_quiz') await reveal.mutateAsync({ p_run_id: otherOpenRun.id, p_reveal: true })
+                await visibility.mutateAsync({ p_run_id: otherOpenRun.id, p_show_results: true })
+              })
+            }}>{t('live.cockpit.closeOther')}</Button>
+          </div>
         </section>}
         {interactive}
         {selectedId && <SheetTeachMain key={selectedId} lessonId={lessonId} itemId={selectedId} session={active && live ? { id: live.id, code: live.code } : null} onProject={projectSheet} />}
