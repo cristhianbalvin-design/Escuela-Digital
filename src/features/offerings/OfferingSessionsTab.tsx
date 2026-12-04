@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Skeleton } from '@/components/ui'
@@ -34,6 +34,15 @@ export function OfferingSessionsTab({ offeringId, courseId, onAttendance }: { of
   const { t, i18n } = useTranslation()
   const { search } = useLocation()
   const [filter, setFilter] = useState<Filter>('all')
+  useEffect(() => {
+    const closeOutside = (event: PointerEvent) => {
+      document.querySelectorAll<HTMLDetailsElement>('details[data-session-menu][open]').forEach((menu) => {
+        if (event.target instanceof Node && !menu.contains(event.target)) menu.open = false
+      })
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [])
   const outline = useOutline(offeringId, true)
   const schedule = useSchedule(offeringId)
   const status = useOfferingSessionsStatus(offeringId)
@@ -123,7 +132,7 @@ export function OfferingSessionsTab({ offeringId, courseId, onAttendance }: { of
         <div className="min-w-0 flex-[1_1_12rem]"><p className="font-semibold">{s.title}</p><p className="text-sm text-text-muted">{t(isToday ? 'offeringSessions.today' : pastSession ? 'offeringSessions.past' : 'offeringSessions.nextBadge')} · {s.time || t(s.date ? 'offeringSessions.noTime' : 'offeringSessions.noDate')}</p></div>
         <div className="min-w-0 flex-[2_1_20rem]">{pastSession ? <div className="flex flex-wrap gap-2"><span className="rounded-full border border-border px-2.5 py-1 text-xs">{s.status.live_classes ? t('offeringSessions.liveDetail', { classes: s.status.live_classes, runs: s.status.live_runs, responses: s.status.live_responses }) : t('offeringSessions.notTaught')}</span><span className={`rounded-full border px-2.5 py-1 text-xs ${s.status.attendance_taken ? 'border-brand bg-brand-soft text-brand' : `border-dashed ${warning}`}`}>{s.status.attendance_taken ? t('offeringSessions.attendanceCount', { attended: s.status.attended, total: statusData.enrolled }) : t('offeringSessions.attendanceMissing')}</span></div> : chips(s)}</div>
         <div className="flex gap-2">{pastSession ? s.status.live_classes > 0 ? <a className={linkClass} href={results(s.id)} target="_blank" rel="noopener noreferrer">{t('offeringSessions.results')}</a> : <Button variant="secondary" onClick={onAttendance}>{t('offeringSessions.attendance')}</Button> : isToday ? <a className={primaryClass} href={teach(s.id)} target="_blank" rel="noopener noreferrer">{t('offeringSessions.teach')}</a> : courseId ? <Link className={linkClass} to={prepLink(s)}>{t('offeringSessions.prepare')}</Link> : <a className={linkClass} href={teach(s.id)} target="_blank" rel="noopener noreferrer">{t('offeringSessions.teach')}</a>}
-          <details className="relative"><summary aria-label={t('offeringSessions.more', { number: s.number })} className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-control border border-border text-xl">⋯</summary><div className="absolute right-0 z-10 grid min-w-40 rounded-control border border-border bg-surface p-1 shadow-lg">{courseId && <Link className="rounded-control px-3 py-2 hover:bg-brand-soft" to={courseLink(s, 'script')}>{t('offeringSessions.script')}</Link>}<a className="rounded-control px-3 py-2 hover:bg-brand-soft" href={teach(s.id)} target="_blank" rel="noopener noreferrer">{t('offeringSessions.teach')}</a><a className="rounded-control px-3 py-2 hover:bg-brand-soft" href={results(s.id)} target="_blank" rel="noopener noreferrer">{t('offeringSessions.results')}</a><button className="rounded-control px-3 py-2 text-left hover:bg-brand-soft" type="button" onClick={onAttendance}>{t('offeringSessions.attendance')}</button></div></details>
+          <details data-session-menu className="relative"><summary aria-label={t('offeringSessions.more', { number: s.number })} className="flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center rounded-control border border-border text-xl">⋯</summary><div className="absolute right-0 z-10 grid min-w-40 rounded-control border border-border bg-surface p-1 shadow-lg">{courseId && <Link className="rounded-control px-3 py-2 hover:bg-brand-soft" to={courseLink(s, 'script')}>{t('offeringSessions.script')}</Link>}<a className="rounded-control px-3 py-2 hover:bg-brand-soft" href={teach(s.id)} target="_blank" rel="noopener noreferrer">{t('offeringSessions.teach')}</a><a className="rounded-control px-3 py-2 hover:bg-brand-soft" href={results(s.id)} target="_blank" rel="noopener noreferrer">{t('offeringSessions.results')}</a><button className="rounded-control px-3 py-2 text-left hover:bg-brand-soft" type="button" onClick={onAttendance}>{t('offeringSessions.attendance')}</button></div></details>
         </div>
       </Card></li>
     })}</ul></section>)}
