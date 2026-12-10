@@ -59,6 +59,12 @@ function Cockpit({ offeringId, lessonId, initialItem }: { offeringId: string; le
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const [picked, setPicked] = useState<string | null>(initialItem)
+  const [guionCollapsed, setGuionCollapsed] = useState(() => {
+    try { return localStorage.getItem('senda:teach:guion-collapsed') === 'true' } catch { return false }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('senda:teach:guion-collapsed', String(guionCollapsed)) } catch { /* storage may be unavailable */ }
+  }, [guionCollapsed])
   const [accessMode, setAccessMode] = useState<'enrolled' | 'guest' | 'both'>('both')
   const [askName, setAskName] = useState(true)
   const [askCompany, setAskCompany] = useState(false)
@@ -235,12 +241,15 @@ function Cockpit({ offeringId, lessonId, initialItem }: { offeringId: string; le
   </header>
 
   const guion = <aside aria-label={t('live.prepareTitle')} className={`${card} grid content-start gap-2 lg:sticky lg:top-0`}>
-    <div className="flex items-baseline justify-between gap-2">
+    <div className="flex items-center justify-between gap-2">
       <h2 className="font-bold">{t('dictar.guion')}</h2>
+      <button type="button" aria-label="Contraer guion" title="Contraer guion" aria-expanded={true} aria-controls="teach-guion-list" onClick={() => setGuionCollapsed(true)} className="flex min-h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 18-6-6 6-6" /></svg>
+      </button>
       <span className="text-xs text-text-muted">{t('dictar.guionProgress', { done: doneCount, total: blocks.length })}</span>
     </div>
     <div className="h-1.5 rounded-full bg-border" aria-hidden="true"><div className="h-1.5 rounded-full bg-brand" style={{ width: `${blocks.length ? Math.round(doneCount * 100 / blocks.length) : 0}%` }} /></div>
-    <ol className="grid gap-0.5">{blocks.map((block) => {
+    <ol id="teach-guion-list" className="grid gap-0.5">{blocks.map((block) => {
       const isNow = block.id === selectedId; const st = stateOf(block.id); const finished = isDone(block.id); const pending = pendingIn(block.id)
       const dot = finished ? 'border-emerald-700 bg-emerald-700' : st === 'active' ? 'border-brand bg-brand ring-2 ring-brand/30' : st === 'skipped' ? 'border-text-muted bg-surface-elevated' : st === 'paused' ? 'border-brand' : 'border-border'
       return <li key={block.id} className={`flex items-stretch rounded-control border ${isNow ? 'border-brand bg-brand-soft' : 'border-transparent hover:bg-surface-elevated'}`}>
@@ -351,8 +360,8 @@ function Cockpit({ offeringId, lessonId, initialItem }: { offeringId: string; le
 
   return <div className="flex min-h-screen flex-col bg-surface-elevated text-text lg:h-screen">
     {header}
-    {query.isPending || plan.isPending ? <p className="p-8" role="status">{t('live.loading')}</p> : <div className={`grid min-h-0 flex-1 gap-4 p-4 lg:overflow-hidden ${slidesMode ? 'lg:grid-cols-[17rem_minmax(0,1fr)]' : 'lg:grid-cols-[17rem_minmax(0,1fr)_21rem]'}`}>
-      <div className="min-h-0 lg:overflow-y-auto">{blocks.length ? guion : <p className={card}>{t('live.prepareEmpty')}</p>}</div>
+    {query.isPending || plan.isPending ? <p className="p-8" role="status">{t('live.loading')}</p> : <div className={`grid min-h-0 flex-1 gap-4 p-4 lg:overflow-hidden ${slidesMode ? (guionCollapsed ? 'lg:grid-cols-[3rem_minmax(0,1fr)]' : 'lg:grid-cols-[17rem_minmax(0,1fr)]') : (guionCollapsed ? 'lg:grid-cols-[3rem_minmax(0,1fr)_21rem]' : 'lg:grid-cols-[17rem_minmax(0,1fr)_21rem]')}`}>
+      <div className="min-h-0 lg:overflow-y-auto">{guionCollapsed ? <button type="button" aria-label="Expandir guion" title="Expandir guion" aria-expanded={false} onClick={() => setGuionCollapsed(false)} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-border bg-surface px-2 hover:bg-surface-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6" /></svg><span className="lg:sr-only">Mostrar guion</span></button> : blocks.length ? guion : <p className={card}>{t('live.prepareEmpty')}</p>}</div>
       {slidesMode && selected ? <main className="flex min-h-0 flex-col gap-3">
         <section aria-label={t('blockState.title')} className={`${card} grid shrink-0 gap-2 py-3`}>
           <p className="truncate text-sm text-text-muted">{kicker} · <span className="font-bold text-text">{selected.title}</span></p>
