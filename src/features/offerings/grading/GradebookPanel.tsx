@@ -49,7 +49,7 @@ export function GradebookPanel({ offeringId }: { offeringId: string }) {
             <caption className="sr-only">{t('grading.gradebook')}</caption>
             <thead><tr><th scope="col">{t('grading.student')}</th><th scope="col">{t('grading.email')}</th>
               {items.map((item) => <th scope="col" key={item.id}>{item.title} ({weightPercent(item.weight, totalWeight)}%)</th>)}
-              <th scope="col">{t('grading.partial')}</th><th scope="col">{t('grading.finalGrade')}</th>
+              <th scope="col">{t('grading.finalGrade')}</th>
             </tr></thead>
             <tbody>{students.map((student) => <tr key={student.enrollment_id}>
               <th scope="row">{student.full_name || student.email}</th><td>{shownEmail(student.email)}</td>
@@ -72,7 +72,7 @@ export function GradebookPanel({ offeringId }: { offeringId: string }) {
                     className="ml-1 text-amber-700">{t('grading.adjusted')}</span>}
                 </td>
               })}
-              <td>{formatGrade(student.summary.partial)}</td><td>{formatGrade(student.summary.final)}</td>
+              <td>{formatGrade(student.summary.final)}</td>
             </tr>)}</tbody>
           </table>
         </div>}
