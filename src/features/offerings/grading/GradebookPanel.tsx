@@ -66,7 +66,7 @@ export function GradebookPanel({ offeringId }: { offeringId: string }) {
                   <Button variant="ghost" aria-label={t('grading.editCell', {
                     student: student.full_name || student.email, item: item.title,
                   })} onClick={() => setSelection({ item, student })}>
-                    {formatGrade(grade ? (grade.score / grade.max_score) * 20 : null)}
+                    {grade ? formatGrade((grade.score / grade.max_score) * 20) : 'Sin nota'}
                   </Button>
                   {grade?.adjusted && <span title={grade.adjusted_reason ?? ''}
                     className="ml-1 text-amber-700">{t('grading.adjusted')}</span>}
