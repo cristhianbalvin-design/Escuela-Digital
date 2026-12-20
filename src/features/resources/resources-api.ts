@@ -133,6 +133,13 @@ export function useReplaceResource(target: Target) {
   })
 }
 
+export async function resourcePlaybackUrl(path: string): Promise<string> {
+  const { data, error } = await client().storage.from(BUCKET)
+    .createSignedUrl(path, 60 * 60)
+  if (error) throw error
+  return data.signedUrl
+}
+
 export async function openResource(path: string): Promise<void> {
   const { data, error } = await client().storage.from(BUCKET)
     .createSignedUrl(path, 60 * 60)
