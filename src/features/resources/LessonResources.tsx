@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Skeleton } from '@/components/ui'
 import {
-  openResource, useDeleteResource, useLessonResources, useOfferingResourceMarks,
+  openResource, resourcePlaybackUrl, useDeleteResource, useLessonResources, useOfferingResourceMarks,
   useRenameResource, useReplaceResource, useSetResourceAudience, useSetResourceMark,
   useUploadResources,
 } from './resources-api'
@@ -27,6 +27,45 @@ type Props = {
   tenantId?: string
   versionId?: string
   tracking?: ResourceTracking
+}
+
+/** Abre el video dentro de la lección con un enlace privado temporal. */
+function VideoPreview({ path, name }: { path: string; name: string }) {
+  const { t } = useTranslation()
+  const [url, setUrl] = useState<string | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(false)
+
+  async function play() {
+    setLoading(true)
+    setError(false)
+    try {
+      setUrl(await resourcePlaybackUrl(path))
+    } catch {
+      setError(true)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="basis-full">
+      {url ? (
+        <video className="w-full max-w-3xl rounded-control bg-black"
+          controls controlsList="nodownload" playsInline preload="metadata"
+          aria-label={name} src={url}
+          onError={() => { setUrl(null); setError(true) }} />
+      ) : (
+        <Button variant="secondary" disabled={loading} onClick={() => void play()}>
+          {loading ? t('resources.videoLoading', { defaultValue: 'Preparando video…' })
+            : t('resources.videoPlay', { defaultValue: 'Ver video' })}
+        </Button>
+      )}
+      {error && <p role="alert" className="text-sm text-error">
+        {t('resources.videoError', { defaultValue: 'No se pudo reproducir el video. Inténtalo nuevamente.' })}
+      </p>}
+    </div>
+  )
 }
 
 export function LessonResources({ lessonId, tenantId, versionId, editable, tracking }: Props) {
@@ -230,9 +269,11 @@ export function LessonResources({ lessonId, tenantId, versionId, editable, track
                 </span>
               )}
               <span className="ml-auto flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => void onOpen(item.storage_path)}>
-                  {t('resources.download')}
-                </Button>
+                {(item.kind !== 'video' || staffView) && (
+                  <Button variant="secondary" onClick={() => void onOpen(item.storage_path)}>
+                    {t('resources.download')}
+                  </Button>
+                )}
                 {editable && renaming?.id !== item.id && (
                   <>
                     <Button variant="secondary"
@@ -270,6 +311,9 @@ export function LessonResources({ lessonId, tenantId, versionId, editable, track
                   </Button>
                 )}
               </span>
+              {item.kind === 'video' && (
+                <VideoPreview key={item.storage_path} path={item.storage_path} name={item.name} />
+              )}
             </li>
             )
           })}
