@@ -102,6 +102,10 @@ export function RoleLayout({ role }: { role: Role }) {
             <div className="absolute right-0 mt-2 min-w-40 rounded-control border border-border bg-surface p-2 shadow-lg">
               {supabase ? (
                 <>
+                  <NavLink to={`/nueva-clave${location.search}`}
+                    className="block rounded-control px-3 py-2 text-sm hover:bg-brand-soft">
+                    Cambiar contraseña
+                  </NavLink>
                   <Button
                     variant="ghost"
                     className="w-full justify-start"
