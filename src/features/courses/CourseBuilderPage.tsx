@@ -10,7 +10,7 @@ import { useTenantAccess } from '@/features/tenants'
 import { supabase } from '@/lib/supabase'
 import type { Lesson, Module } from './api'
 import { useCourse, useCourseAction } from './api'
-import { LessonContent } from './LessonContent'
+import { drivePreviewUrl, LessonContent } from './LessonContent'
 import { LessonResources } from '@/features/resources'
 import { ActivitiesPanel } from './activities/ActivitiesPanel'
 import { LessonActivityPicker } from './activities/LessonActivityPicker'
@@ -28,7 +28,8 @@ export function between(before: number | undefined, after: number | undefined): 
 function readingText(content: Lesson['content']): string | null {
   if (
     content && typeof content === 'object' && !Array.isArray(content) &&
-    Object.keys(content).length === 1 && typeof content.text === 'string'
+    Object.keys(content).every((key) => key === 'text' || key === 'drive_video_url') &&
+    typeof content.text === 'string'
   ) return content.text
   return null
 }
@@ -335,6 +336,11 @@ export function LessonEditor({
   const [title, setTitle] = useState(lesson.title)
   const initialText = readingText(lesson.content)
   const [text, setText] = useState(initialText ?? '')
+  const initialVideo = lesson.content && typeof lesson.content === 'object' &&
+    !Array.isArray(lesson.content) && typeof lesson.content.drive_video_url === 'string'
+    ? lesson.content.drive_video_url : ''
+  const [videoUrl, setVideoUrl] = useState(initialVideo)
+  const invalidVideo = videoUrl.trim() !== '' && !drivePreviewUrl(videoUrl)
   const canEditContent = (editable || contentEditable)
     && lesson.type === 'reading' && initialText !== null
 
@@ -367,8 +373,18 @@ export function LessonEditor({
           <textarea id={`content-${lesson.id}`} value={text}
             onChange={(event) => setText(event.target.value)}
             className="min-h-32 rounded-control border border-border bg-surface p-3 focus-visible:outline-3" />
-          <Button disabled={pending || !title.trim()}
-            onClick={() => onSave(title.trim(), { text })}>{t('teacherCommon.save')}</Button>
+          <Input label="Enlace de video de Google Drive" type="url" value={videoUrl}
+            placeholder="https://drive.google.com/file/d/…/view"
+            onChange={(event) => setVideoUrl(event.target.value)} />
+          <p className="text-xs text-text-muted">
+            Comparte el video en Drive con los alumnos autorizados y desactiva la descarga para lectores.
+          </p>
+          {invalidVideo && <p role="alert" className="text-sm text-error">
+            Introduce un enlace válido de un archivo de Google Drive.
+          </p>}
+          <Button disabled={pending || !title.trim() || invalidVideo}
+            onClick={() => onSave(title.trim(), videoUrl.trim()
+              ? { text, drive_video_url: videoUrl.trim() } : { text })}>{t('teacherCommon.save')}</Button>
         </>
       ) : (
         <LessonContent content={lesson.content} />
