@@ -20,6 +20,7 @@ import {
 import { InvitationPanel } from './InvitationPanel'
 import { OfferingSessionsTab } from './OfferingSessionsTab'
 import { StudentEditForm } from './StudentEditForm'
+import { InitialPasswordForm } from './InitialPasswordForm'
 import { GradingTab } from './grading/GradingTab'
 import { CertificatesTab } from '@/features/certificates'
 import { AttendanceTab } from '@/features/attendance'
@@ -112,7 +113,8 @@ export function OfferingDetailPage() {
   const { t } = useTranslation()
   const notify = useToast()
   const { offeringId } = useParams()
-  const tenantId = useTenantAccess().active?.tenant_id
+  const access = useTenantAccess()
+  const tenantId = access.active?.tenant_id
   const [tab, setTab] = useState<Tab>('sessions')
   const [notice, setNotice] = useState('')
   const [sendingAccess, setSendingAccess] = useState(false)
@@ -125,6 +127,7 @@ export function OfferingDetailPage() {
   const [pendingOnly, setPendingOnly] = useState(false)
   const [studentsView, setStudentsView] = useState<'roster' | 'enroll'>('roster')
   const [editingId, setEditingId] = useState<string | null>(null)
+  const [passwordId, setPasswordId] = useState<string | null>(null)
   const [rosterFilter, setRosterFilter] = useState('')
   const rosterNeedle = rosterFilter.trim().toLowerCase()
   const filteredRoster = (roster.data ?? []).filter((student) => rosterNeedle === '' ||
@@ -360,7 +363,10 @@ export function OfferingDetailPage() {
                 <EmptyState title={t('teacherOfferings.rosterNoMatches')} />
               ) : filteredRoster.map((student) => (
                 <Card key={student.enrollment_id} className="grid gap-3">
-                  {editingId === student.enrollment_id && offeringId ? (
+                  {passwordId === student.enrollment_id && offeringId && tenantId ? (
+                    <InitialPasswordForm tenantId={tenantId} offeringId={offeringId} userId={student.user_id}
+                      name={student.full_name?.trim() || student.email} onClose={() => setPasswordId(null)} />
+                  ) : editingId === student.enrollment_id && offeringId ? (
                     <StudentEditForm offeringId={offeringId} enrollmentId={student.enrollment_id}
                       initial={{
                         full_name: student.full_name?.trim() ?? '',
@@ -399,6 +405,11 @@ export function OfferingDetailPage() {
                           <Button variant="secondary" disabled={sendingAccess}
                             onClick={() => void sendAccess([student.email])}>
                             {t('teacherOfferings.sendAccess')}
+                          </Button>
+                        )}
+                        {access.role === 'admin' && shownEmail(student.email) && (
+                          <Button variant="secondary" onClick={() => setPasswordId(student.enrollment_id)}>
+                            Asignar contraseña inicial
                           </Button>
                         )}
                         {enrollmentTransitions[student.status].map((status) => (
