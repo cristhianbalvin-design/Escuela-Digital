@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { Check, Lock } from 'lucide-react'
+import { Check, ChevronDown, Lock } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Button, Card, EmptyState, Progress, Skeleton, useToast } from '@/components/ui'
@@ -166,8 +166,10 @@ export function LessonPlayerPage() {
                         {t('teacherCommon.next')}
                       </Link>
                     )
+                  ) : completed.has(lesson.id) ? (
+                    <p className="flex min-h-11 items-center gap-2 text-success text-sm font-semibold"><Check size={18} aria-hidden="true" />{t('student.completedLesson')}</p>
                   ) : (
-                    <Button disabled={mark.isPending} onClick={() => void complete()}>
+                    <Button className="w-full sm:w-auto" disabled={mark.isPending} onClick={() => void complete()}>
                       {t('student.completeAndContinue')}
                     </Button>
                   )}
@@ -176,9 +178,10 @@ export function LessonPlayerPage() {
             )}
           </Card>
         </div>
-        <details className="h-fit rounded-card border border-border bg-surface p-4">
+        <details open className="h-fit rounded-card border border-border bg-surface p-4">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold focus-visible:outline-3">
-            {t('student.courseIndex')}
+            <span className="flex-1">{t('student.courseIndex')}</span>
+            <ChevronDown size={18} aria-hidden="true" />
           </summary>
           <div className="mt-3 grid gap-3">
             {modules.map((item) => (
@@ -211,3 +214,4 @@ export function LessonPlayerPage() {
     </section>
   )
 }
+

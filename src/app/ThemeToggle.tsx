@@ -26,9 +26,10 @@ export function ThemeToggle() {
         setTheme(next)
         applyTheme(next, true)
       }}
-      className="px-3"
+      className="w-11 shrink-0 px-0"
     >
       {theme === 'light' ? <Moon size={20} /> : <Sun size={20} />}
     </Button>
   )
 }
+

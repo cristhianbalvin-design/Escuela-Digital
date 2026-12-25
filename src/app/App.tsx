@@ -333,7 +333,9 @@ function TenantView({ tenant }: { tenant: TenantLocation }) {
                 key={key}
                 path={segment}
                 element={
-                  role === 'teacher' && key === 'courses'
+                  role === 'teacher' && key === 'home'
+                    ? <Navigate to={`${rolePath.teacher}/cursos${location.search}`} replace />
+                    : role === 'teacher' && key === 'courses'
                     ? <CoursesPage />
                     : role === 'teacher' && key === 'offerings'
                       ? <OfferingsPage />
@@ -438,3 +440,4 @@ export function App() {
     </QueryClientProvider>
   )
 }
+

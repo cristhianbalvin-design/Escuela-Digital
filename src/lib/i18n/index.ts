@@ -1275,6 +1275,7 @@ export const resources = {
         continueTitle: 'Continúa donde lo dejaste',
         continueGuide: 'Cuando tengas una matrícula activa, encontrarás aquí tu próxima lección.',
         continue: 'Continuar',
+        reviewSessions: 'Volver a ver sesión',
         noAvailableLesson: 'Por ahora no hay una lección disponible para continuar.',
         myCourses: 'Mis cursos',
         openCourse: 'Ver curso',
@@ -1552,3 +1553,4 @@ void i18n
   })
 
 export default i18n
+

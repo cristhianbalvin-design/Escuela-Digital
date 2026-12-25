@@ -1,4 +1,4 @@
-import { Check, Lock } from 'lucide-react'
+import { Check, ChevronDown, Lock, Play } from 'lucide-react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card, EmptyState, Progress, Skeleton } from '@/components/ui'
@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase'
 import {
   studentErrorKey, useStudentCourses, useStudentOutline, useStudentProgress,
 } from './api'
-import { formatUnlockDate, nextLesson, type OutlineModule } from './utils'
+import { availableLessons, formatUnlockDate, nextLesson, type OutlineModule } from './utils'
 import { StudentSchedulePanel } from '@/features/schedule'
 import { MyAttendancePanel } from './MyAttendancePanel'
 import { MyGradesPanel } from './MyGradesPanel'
@@ -39,6 +39,8 @@ export function StudentCoursePage() {
   const completed = new Set(progress.data?.filter((item) => item.status === 'completed')
     .map((item) => item.lesson_id) ?? [])
   const continuation = nextLesson(outline.data ?? [], completed)
+  const revisit = availableLessons(outline.data ?? [])[0]
+  const destination = continuation ?? revisit
 
   if (!supabase || !tenantId) {
     return <EmptyState title={t('teacherCommon.connect')}
@@ -70,12 +72,12 @@ export function StudentCoursePage() {
         </div>
         <Progress value={course.enrollment.progress_pct}
           label={t('student.courseProgress')} />
-        {continuation && (
+        {hasAccess && destination && outline.isSuccess && progress.isSuccess && (
           <Link
-            to={{ pathname: `/estudiante/cursos/${offeringId}/lecciones/${continuation.id}`, search }}
-            className="inline-flex min-h-11 w-fit items-center rounded-control bg-brand px-4 font-semibold text-brand-on focus-visible:outline-3"
+            to={{ pathname: `/estudiante/cursos/${offeringId}/lecciones/${destination.id}`, search }}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-brand px-4 text-center font-semibold text-brand-on focus-visible:outline-3 sm:w-fit"
           >
-            {t('student.continue')}
+            <Play size={18} aria-hidden="true" /> {continuation ? t('student.continue') : t('student.reviewSessions')}
           </Link>
         )}
       </Card>
@@ -97,15 +99,13 @@ export function StudentCoursePage() {
           description={t('student.noLessonsHint')} />
       ) : (
         <div className="grid gap-3">
-          <StudentSchedulePanel offeringId={course.enrollment.offering_id} />
-          <MyGradesPanel enrollmentId={course.enrollment.id} />
-          <MyAttendancePanel enrollmentId={course.enrollment.id} />
           <h2 className="text-xl font-bold">{t('student.content')}</h2>
           {outline.data.map((module) => (
-            <details key={module.id} className="rounded-card border border-border bg-surface p-4">
+            <details key={module.id} open={!module.locked} className="min-w-0 rounded-card border border-border bg-surface p-3 sm:p-4">
               <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-semibold focus-visible:outline-3">
                 {module.locked && <Lock aria-hidden="true" size={18} />}
-                {module.title}
+                <span className="min-w-0 flex-1">{module.title}</span>
+                <ChevronDown size={18} aria-hidden="true" className="shrink-0" />
               </summary>
               {module.locked && (
                 <p className="mt-2 text-sm text-text-muted">
@@ -139,8 +139,12 @@ export function StudentCoursePage() {
               </ul>
             </details>
           ))}
+          <StudentSchedulePanel offeringId={course.enrollment.offering_id} />
+          <MyGradesPanel enrollmentId={course.enrollment.id} />
+          <MyAttendancePanel enrollmentId={course.enrollment.id} />
         </div>
       )}
     </section>
   )
 }
+

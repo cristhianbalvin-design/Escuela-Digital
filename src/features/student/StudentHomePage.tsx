@@ -16,7 +16,7 @@ export function StudentHomePage() {
   const tenantId = useTenantAccess().active?.tenant_id
   const courses = useStudentCourses(tenantId, user?.id)
   const recent = courses.data
-    ?.filter(({ enrollment }) => enrollment.status === 'active')
+    ?.filter(({ enrollment }) => enrollment.status === 'active' || enrollment.status === 'completed')
     .sort((a, b) => Date.parse(b.enrollment.last_activity_at ??
       b.enrollment.enrolled_at) - Date.parse(a.enrollment.last_activity_at ??
       a.enrollment.enrolled_at))[0]
@@ -29,6 +29,7 @@ export function StudentHomePage() {
     progress.data?.some((item) =>
       item.lesson_id === lesson.id && item.status === 'in_progress'))
   const continuation = inProgress ?? nextLesson(outline.data ?? [], completed)
+  const destination = continuation ?? availableLessons(outline.data ?? [])[0]
   const greeting = user?.email?.split('@')[0] ?? t('student.learner')
 
   if (!supabase || !tenantId) {
@@ -64,15 +65,15 @@ export function StudentHomePage() {
                   void progress.refetch()
                 }}>{t('retry')}</Button>
               </div>
-            ) : continuation ? (
+            ) : destination ? (
               <>
                 <p className="font-semibold">{recent.offering.title}</p>
-                <p>{continuation.title}</p>
+                <p>{destination.title}</p>
                 <Link
-                  to={{ pathname: `/estudiante/cursos/${recent.offering.id}/lecciones/${continuation.id}`, search }}
+                  to={{ pathname: `/estudiante/cursos/${recent.offering.id}/lecciones/${destination.id}`, search }}
                   className="inline-flex min-h-11 w-fit items-center rounded-control bg-brand px-4 font-semibold text-brand-on focus-visible:outline-3"
                 >
-                  {t('student.continue')}
+                  {continuation ? t('student.continue') : t('student.reviewSessions')}
                 </Link>
               </>
             ) : (
@@ -111,3 +112,4 @@ export function StudentHomePage() {
     </section>
   )
 }
+

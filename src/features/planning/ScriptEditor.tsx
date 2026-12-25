@@ -111,15 +111,15 @@ export function ScriptEditor({ lessonId, tenantId, editable }: { lessonId: strin
 
     <div className="flex flex-wrap items-start gap-5">
       <section className="min-w-0 flex-[999_1_32rem]">
-        <div role="table" aria-label={t('script.blocks')} className="overflow-hidden rounded-control border border-border bg-surface-elevated">
-          <div role="row" className="grid grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_8rem_3.5rem] gap-3 border-b border-border px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-text-muted">
+        <div role="table" aria-label={t('script.blocks')} className="overflow-x-auto rounded-control border border-border bg-surface-elevated">
+          <div role="row" className="grid min-w-[34rem] grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_8rem_3.5rem] gap-3 border-b border-border px-4 py-2.5 text-xs font-bold uppercase tracking-wide text-text-muted">
             <span role="columnheader" /><span role="columnheader">{t('script.time')}</span><span role="columnheader">{t('script.block')}</span>
             <span role="columnheader">{t('planning.type')}</span><span role="columnheader" className="text-right">{t('script.min')}</span>
           </div>
           {list.length === 0 && <p className="p-4 text-sm text-text-muted">{t('planning.empty')}</p>}
           {list.map((item) => <div key={item.id} role="row" aria-selected={item.id === selected}
             draggable={editable} onDragStart={() => setDragId(item.id)} onDragOver={(event) => event.preventDefault()} onDrop={(event) => onDrop(event, item.id)}
-            className={`grid grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_8rem_3.5rem] items-center gap-3 border-b border-border px-4 ${item.id === selected ? 'bg-brand-soft shadow-[inset_3px_0_0_var(--color-brand)]' : ''} ${dragId === item.id ? 'opacity-50' : ''}`}>
+            className={`grid min-w-[34rem] grid-cols-[1.5rem_3.5rem_minmax(0,1fr)_8rem_3.5rem] items-center gap-3 border-b border-border px-4 ${item.id === selected ? 'bg-brand-soft shadow-[inset_3px_0_0_var(--color-brand)]' : ''} ${dragId === item.id ? 'opacity-50' : ''}`}>
             <span role="cell" aria-hidden="true" className={`text-text-muted ${editable ? 'cursor-grab' : ''}`}>⋮⋮</span>
             <span role="cell" className="font-semibold tabular-nums">{item.starts_at?.slice(0, 5)}</span>
             <span role="cell" className="min-w-0"><button type="button" onClick={() => setSelected(item.id)} className="min-h-12 w-full truncate text-left">{item.title || t('sets.untitled')}</button></span>
@@ -176,3 +176,4 @@ export function ScriptEditor({ lessonId, tenantId, editable }: { lessonId: strin
     </section>
   </div>
 }
+

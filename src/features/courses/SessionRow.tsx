@@ -34,10 +34,11 @@ export function SessionRow({ lesson, number, status, editable, pending, canUp, c
   const title = <div className="flex min-w-0 flex-col justify-center gap-1"><Link className={`font-semibold hover:underline ${focus}`} to={target('material')}>{session} &#183; {lesson.title}</Link><span className="text-xs text-text-muted">{status.taught ? t('prep.taught', { count: status.taught }) : t('prep.notTaught')}</span>{editable && <span className="flex gap-1"><Button variant="secondary" disabled={pending || !canUp} onClick={() => onMove(-1)} aria-label={`${session}: ${t('teacherCommon.up')}`}>&#8593;</Button><Button variant="secondary" disabled={pending || !canDown} onClick={() => onMove(1)} aria-label={`${session}: ${t('teacherCommon.down')}`}>&#8595;</Button></span>}</div>
   const links = cells.map((cell) => <Link key={cell.key} to={target(cell.section)} aria-label={t('prep.cellAria', { session, state: cell.na ? t('prep.notAvailable') : cell.ok ? t('prep.done') : cell.optional ? t('prep.optional') : t('prep.missing'), section: t(`prep.columns.${cell.key}`) })}
     className={`flex min-h-14 items-center gap-2 rounded-control border px-3 text-sm font-semibold ${focus} ${cell.ok ? 'border-brand bg-brand-soft text-brand' : cell.na || cell.optional ? 'border-border text-text-muted' : 'border-dashed border-warning text-text'}`}>
-    <span aria-hidden="true">{cell.na ? '' : cell.ok ? '\u2713' : '+'}</span><span><span className="block text-xs font-normal text-text-muted md:hidden">{t(`prep.columns.${cell.key}`)}</span>{cell.label}</span></Link>)
+    <span aria-hidden="true">{cell.na ? '' : cell.ok ? '\u2713' : '+'}</span><span><span className="block text-xs font-normal text-text-muted xl:hidden">{t(`prep.columns.${cell.key}`)}</span>{cell.label}</span></Link>)
   const badge = <span className={`inline-flex items-center rounded-control px-3 py-2 text-sm font-semibold ${state.ready ? 'bg-brand-soft text-brand' : state.empty ? 'text-text-muted' : 'text-text'}`}>{stateLabel}</span>
   return <>
-    <div className="hidden min-w-[1120px] grid-cols-[220px_repeat(5,minmax(0,1fr))_170px] gap-2 border-t border-border p-3 md:grid">{title}{links}<div className="flex items-center">{badge}</div></div>
-    <div className="grid gap-3 border-t border-border p-3 md:hidden">{title}<div className="grid gap-2 sm:grid-cols-2">{links}</div>{badge}</div>
+    <div className="hidden min-w-[1120px] grid-cols-[220px_repeat(5,minmax(0,1fr))_170px] gap-2 border-t border-border p-3 xl:grid">{title}{links}<div className="flex items-center">{badge}</div></div>
+    <div className="grid gap-3 border-t border-border p-3 xl:hidden">{title}<div className="grid gap-2 sm:grid-cols-2">{links}</div>{badge}</div>
   </>
 }
+

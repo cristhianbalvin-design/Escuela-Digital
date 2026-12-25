@@ -1,7 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import '@/lib/i18n'
 import { StudentCoursePage } from './StudentCoursePage'
 
@@ -19,6 +19,7 @@ vi.mock('@/features/tenants', () => ({
 }))
 
 describe('StudentCoursePage', () => {
+  afterEach(cleanup)
   beforeEach(() => {
     from.mockReset()
     rpc.mockReset()
@@ -83,4 +84,31 @@ describe('StudentCoursePage', () => {
     expect(await screen.findByText(/Se libera el/)).toBeInTheDocument()
     expect(screen.getByText('Lección cerrada').closest('a')).toBeNull()
   })
+  it('deja volver a una sesión completada y visible sin abrir manualmente el índice', async () => {
+    from.mockImplementation((table: string) => {
+      const data = table === 'enrollments'
+        ? [{ id: 'enrollment-1', offering_id: 'offering-1', status: 'active', progress_pct: 100 }]
+        : table === 'offerings'
+          ? [{ id: 'offering-1', title: 'Curso intensivo', timezone: 'America/Lima', status: 'open' }]
+          : [{ enrollment_id: 'enrollment-1', lesson_id: 'lesson-1', status: 'completed' }]
+      const result = { data, error: null }
+      const chain = {
+        select: () => chain, eq: () => chain, in: () => chain,
+        is: () => chain, order: () => chain,
+        then: (resolve: (value: typeof result) => unknown) => Promise.resolve(result).then(resolve),
+      }
+      return chain
+    })
+    rpc.mockResolvedValue({ data: { modules: [{ id: 'module-1', title: 'Sesión 1', position: 1,
+      locked: false, lessons: [{ id: 'lesson-1', title: 'Grabación', position: 1,
+        type: 'reading', locked: false }] }] }, error: null })
+    render(<QueryClientProvider client={new QueryClient()}>
+      <MemoryRouter initialEntries={['/estudiante/cursos/offering-1?tenant=escuela']}>
+        <Routes><Route path="/estudiante/cursos/:offeringId" element={<StudentCoursePage />} /></Routes>
+      </MemoryRouter>
+    </QueryClientProvider>)
+    expect(await screen.findByRole('link', { name: 'Volver a ver sesión' })).toHaveAttribute('href', '/estudiante/cursos/offering-1/lecciones/lesson-1?tenant=escuela')
+    expect(screen.getByText('Sesión 1').closest('details')).toHaveAttribute('open')
+  })
+
 })

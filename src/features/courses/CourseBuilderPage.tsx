@@ -281,7 +281,7 @@ function ModuleEditor({
         {editable && <><Button variant="secondary" disabled={pending || index === 0} onClick={() => onMoveLesson(lesson, index, -1)} aria-label={t('teacherCommon.up')}>&#8593;</Button><Button variant="secondary" disabled={pending || index === lessons.length - 1} onClick={() => onMoveLesson(lesson, index, 1)} aria-label={t('teacherCommon.down')}>&#8595;</Button></>}
       </div>)}</div>}
       {statuses && <div className="overflow-x-auto rounded-control border border-border">
-        <div className="hidden min-w-[1120px] grid-cols-[220px_repeat(5,minmax(0,1fr))_170px] gap-2 p-3 text-xs font-bold uppercase text-text-muted md:grid">
+        <div className="hidden min-w-[1120px] grid-cols-[220px_repeat(5,minmax(0,1fr))_170px] gap-2 p-3 text-xs font-bold uppercase text-text-muted xl:grid">
           {['session', 'material', 'presentation', 'notes', 'guide', 'activities', 'state'].map((key) => <span key={key}>{t(`prep.columns.${key}`)}</span>)}
         </div>
         {lessons.map((lesson, index) => {
@@ -406,3 +406,4 @@ export function LessonEditor({
     </div>
   )
 }
+
